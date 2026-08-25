@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE HUB — Votações</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07080d;--panel:#10121b;--panel2:#151824;--line:#252a3a;
+  --text:#f4f6ff;--muted:#8e95aa;--accent:#8b5cf6;--accent2:#22d3ee;
+  --good:#22c55e;--danger:#ef4444;--shadow:0 20px 60px #0008;
+}
+body{font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 80% -10%,#5420a533,transparent 35%),radial-gradient(circle at 10% 20%,#0ea5e933,transparent 28%),var(--bg);color:var(--text);min-height:100vh}
+button{font:inherit}
+.app{max-width:1250px;margin:auto;padding:22px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:23px;box-shadow:0 0 30px #8b5cf655}
+.brand h1{font-size:21px;letter-spacing:2px}.brand small{color:var(--muted)}
+.status{padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:#0e1018;color:#a9b0c4;font-size:13px}
+.status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:7px;box-shadow:0 0 10px var(--good)}
+.hero{padding:30px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(145deg,#151827dd,#0e1018dd);box-shadow:var(--shadow);margin-bottom:22px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-100px;top:-150px;background:#8b5cf633;filter:blur(8px)}
+.hero h2{font-size:clamp(28px,5vw,48px);line-height:1.02;margin-bottom:10px}.hero h2 span{background:linear-gradient(90deg,#fff,var(--accent2),#b48cff);-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:680px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:23px}.stat{background:#0b0d14;border:1px solid var(--line);border-radius:16px;padding:16px}.stat strong{font-size:23px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:9px;overflow:auto;margin:20px 0}.tab{white-space:nowrap;border:1px solid var(--line);background:#10121a;color:#aeb5c7;border-radius:12px;padding:10px 15px;cursor:pointer;transition:.2s}.tab:hover,.tab.active{background:#1b1730;border-color:#7250c7;color:#fff;transform:translateY(-1px)}
+.grid{display:grid;grid-template-columns:1.35fr .65fr;gap:20px}
+.card{background:linear-gradient(150deg,#11141e,#0d0f16);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 15px 45px #0004}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}.card h3{font-size:18px}.badge{font-size:11px;padding:6px 9px;border-radius:999px;background:#21163a;color:#c7b5ff;border:1px solid #53358f}
+.question{font-size:27px;font-weight:800;line-height:1.2;margin:10px 0 7px}.hint{color:var(--muted);font-size:13px;margin-bottom:18px}
+.options{display:grid;gap:10px}
+.option{position:relative;border:1px solid var(--line);background:#0b0d14;border-radius:15px;padding:13px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;overflow:hidden;transition:.2s}
+.option:hover{border-color:#6951a8;transform:translateX(2px)}.option.selected{border-color:var(--accent);background:#19132a}
+.avatar{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#272d42,#161a27);font-weight:800;font-size:12px;flex:none}
+.name{font-weight:700;position:relative;z-index:2}.radio{margin-left:auto;width:18px;height:18px;border:2px solid #555d72;border-radius:50%;position:relative;z-index:2}.selected .radio{border-color:#a78bfa}.selected .radio:after{content:"";position:absolute;inset:3px;border-radius:50%;background:#a78bfa}
+.option .bar{position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);background:linear-gradient(90deg,#8b5cf615,#22d3ee08);transition:.6s}
+.vote-row{display:flex;gap:10px;margin-top:16px}.primary,.secondary{border:0;border-radius:13px;padding:12px 17px;cursor:pointer;font-weight:800}.primary{background:linear-gradient(135deg,#8b5cf6,#6d4be9);color:white;box-shadow:0 8px 25px #8b5cf633}.primary:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#181b26;color:#c8ccda;border:1px solid var(--line)}
+.result{display:none;margin-top:18px;border-top:1px solid var(--line);padding-top:18px}.result.show{display:block}.result-line{display:flex;justify-content:space-between;font-size:12px;margin:10px 0 5px}.track{height:7px;background:#202433;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:1s}
+.side-list{display:grid;gap:10px}.rank{display:flex;align-items:center;gap:11px;padding:12px;border-radius:14px;background:#0b0d14;border:1px solid var(--line)}.rankpos{font-weight:900;width:25px}.rankname{flex:1;font-weight:700}.points{color:#a78bfa;font-weight:800;font-size:13px}
+.activity{margin-top:20px}.activity-item{padding:11px 0;border-bottom:1px solid #1d202c;color:#b4bac9;font-size:13px}.activity-item b{color:#fff}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+.footer{text-align:center;color:#62697b;font-size:12px;padding:25px}
+.toast{position:fixed;right:20px;bottom:20px;background:#171a25;border:1px solid #3a4053;padding:13px 16px;border-radius:14px;box-shadow:var(--shadow);transform:translateY(120px);opacity:0;transition:.3s;z-index:20}.toast.show{transform:none;opacity:1}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.topbar{align-items:flex-start}.status{font-size:11px}.app{padding:14px}.hero{padding:22px}.question{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="logo">🗳️</div><div><h1>THE HUB</h1><small>Votações da Galera</small></div></div>
+  <div class="status"><i></i> Sistema online</div>
+</header>
+
+<section class="hero">
+  <h2>Quem é <span>mais provável?</span></h2>
+  <p>Vote nas perguntas da galera, descubra os resultados e construa o ranking histórico. Nesta V1, os votos ficam salvos neste navegador.</p>
+  <div class="stats">
+    <div class="stat"><strong id="statVotes">0</strong><span>Votos registrados</span></div>
+    <div class="stat"><strong id="statPolls">0</strong><span>Votações respondidas</span></div>
+    <div class="stat"><strong>10</strong><span>Pessoas na galera</span></div>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main class="grid">
+  <section class="card">
+    <div class="card-head"><h3>🗳️ Votação atual</h3><span class="badge" id="categoryBadge">ZOEIRA</span></div>
+    <div class="question" id="question"></div>
+    <div class="hint">Escolha uma pessoa e confirme seu voto.</div>
+    <div class="options" id="options"></div>
+    <div class="vote-row">
+      <button class="primary" id="voteBtn" disabled>Confirmar voto</button>
+      <button class="secondary" id="randomBtn">🎲 Surpresa</button>
+    </div>
+    <div class="result" id="result">
+      <strong>📊 Resultado desta votação</strong>
+      <div id="resultLines"></div>
+    </div>
+  </section>
+
+  <aside>
+    <section class="card">
+      <div class="card-head"><h3>🏆 Ranking</h3><span class="badge">HISTÓRICO</span></div>
+      <div class="side-list" id="ranking"></div>
+    </section>
+    <section class="card activity">
+      <div class="card-head"><h3>⚡ Atividade</h3></div>
+      <div id="activity"></div>
+    </section>
+  </aside>
+</main>
+
+<div class="footer">THE HUB V1 • Feito para a galera • Os dados desta versão ficam no navegador</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const people=["Arthur Kungel","Blini","Bonato","Edu","Henrique","Henry","Castro","Tomazoni","Samuel","Vitor"];
+
+const polls=[
+ {id:1,cat:"ZOEIRA",q:"Quem é mais provável de ficar famoso por um motivo completamente aleatório?"},
+ {id:2,cat:"GAMER",q:"Quem seria o melhor jogador da galera em um campeonato sério?"},
+ {id:3,cat:"FUTEBOL",q:"Quem faria o gol decisivo no último minuto?"},
+ {id:4,cat:"PERSONALIDADE",q:"Quem é mais provável de ficar rico primeiro?"},
+ {id:5,cat:"ZOEIRA",q:"Quem sobreviveria menos tempo em um apocalipse zumbi?"},
+ {id:6,cat:"GAMER",q:"Quem mais provavelmente perderia porque ficou tiltado?"},
+ {id:7,cat:"FUTEBOL",q:"Quem mais reclamaria do juiz?"},
+ {id:8,cat:"ALEATÓRIA",q:"Quem seria o primeiro a aceitar uma ideia completamente absurda?"},
+ {id:9,cat:"COMPETIÇÃO",q:"Quem é mais competitivo quando ninguém está levando a sério?"},
+ {id:10,cat:"AMIZADE",q:"Quem seria o primeiro a ajudar um amigo em uma situação difícil?"}
+];
+
+let state=JSON.parse(localStorage.getItem("theHubV1")||"null")||{votes:{},answers:{},activity:[]};
+let currentCategory="TODAS", currentPoll=polls[0], selected=null;
+
+function save(){localStorage.setItem("theHubV1",JSON.stringify(state));}
+function initials(n){return n.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase()}
+function categories(){return ["TODAS",...new Set(polls.map(p=>p.cat))]}
+function filtered(){return currentCategory==="TODAS"?polls:polls.filter(p=>p.cat===currentCategory)}
+function showToast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200)}
+
+function renderTabs(){
+ const t=document.getElementById("tabs");t.innerHTML="";
+ categories().forEach(c=>{const b=document.createElement("button");b.className="tab"+(c===currentCategory?" active":"");b.textContent=c;b.onclick=()=>{currentCategory=c;currentPoll=filtered()[0]||polls[0];selected=null;render();};t.appendChild(b)})
+}
+function getCounts(p){
+ const c={};people.forEach(x=>c[x]=0);
+ (state.votes[p.id]||[]).forEach(x=>{if(c[x]!=null)c[x]++});return c;
+}
+function renderPoll(){
+ document.getElementById("question").textContent=currentPoll.q;
+ document.getElementById("categoryBadge").textContent=currentPoll.cat;
+ const opts=document.getElementById("options");opts.innerHTML="";
+ const counts=getCounts(currentPoll), total=Object.values(counts).reduce((a,b)=>a+b,0);
+ const already=!!state.answers[currentPoll.id];
+ people.forEach(name=>{
+  const el=document.createElement("div");el.className="option"+(selected===name?" selected":"");
+  const pct=total?Math.round(counts[name]/total*100):0;
+  el.innerHTML=`<div class="bar" style="--w:${pct}%"></div><div class="avatar">${initials(name)}</div><div class="name">${name}</div><div class="radio"></div>`;
+  el.onclick=()=>{if(!already){selected=name;renderPoll()}};
+  opts.appendChild(el);
+ });
+ const btn=document.getElementById("voteBtn");btn.disabled=!selected||already;btn.textContent=already?"✓ Você já votou":"Confirmar voto";
+ renderResult(already||total>0);
+}
+function renderResult(show){
+ const box=document.getElementById("result");box.classList.toggle("show",show);if(!show)return;
+ const counts=getCounts(currentPoll),total=Object.values(counts).reduce((a,b)=>a+b,0);
+ const lines=document.getElementById("resultLines");lines.innerHTML="";
+ [...people].sort((a,b)=>counts[b]-counts[a]).forEach(n=>{
+  const pct=total?Math.round(counts[n]/total*100):0;
+  const row=document.createElement("div");row.className="result-line";row.innerHTML=`<span>${n}</span><b>${pct}%</b>`;
+  lines.appendChild(row);const tr=document.createElement("div");tr.className="track";tr.innerHTML=`<div class="fill" style="width:${pct}%"></div>`;lines.appendChild(tr);
+ });
+}
+function renderRanking(){
+ const scores={};people.forEach(x=>scores[x]=0);
+ Object.values(state.votes).forEach(arr=>arr.forEach(x=>{if(scores[x]!=null)scores[x]++}));
+ const list=document.getElementById("ranking");list.innerHTML="";
+ Object.entries(scores).sort((a,b)=>b[1]-a[1]).forEach(([n,p],i)=>{
+  const e=document.createElement("div");e.className="rank";e.innerHTML=`<div class="rankpos">${["🥇","🥈","🥉"][i]||("#"+(i+1))}</div><div class="avatar">${initials(n)}</div><div class="rankname">${n}</div><div class="points">${p} voto${p===1?"":"s"}</div>`;list.appendChild(e);
+ });
+}
+function renderActivity(){
+ const el=document.getElementById("activity");el.innerHTML="";
+ if(!state.activity.length){el.innerHTML='<div class="empty">Nenhuma votação registrada ainda.</div>';return}
+ state.activity.slice(-6).reverse().forEach(a=>{const d=document.createElement("div");d.className="activity-item";d.innerHTML=`🗳️ <b>${a.person}</b> votou em <b>${a.poll}</b>`;el.appendChild(d)})
+}
+function renderStats(){
+ document.getElementById("statVotes").textContent=Object.values(state.votes).reduce((a,b)=>a+b.length,0);
+ document.getElementById("statPolls").textContent=Object.keys(state.answers).length;
+}
+function render(){renderTabs();renderPoll();renderRanking();renderActivity();renderStats()}
+document.getElementById("voteBtn").onclick=()=>{
+ if(!selected)return;
+ state.votes[currentPoll.id]??=[];
+ state.votes[currentPoll.id].push(selected);
+ state.answers[currentPoll.id]=true;
+ state.activity.push({person:"Você",poll:selected});
+ save();showToast("🔥 Voto registrado!");selected=null;render();
+};
+document.getElementById("randomBtn").onclick=()=>{
+ const arr=filtered();currentPoll=arr[Math.floor(Math.random()*arr.length)];selected=null;renderPoll();showToast("🎲 Nova votação escolhida!");
+};
+render();
+</script>
+</body>
+</html>
